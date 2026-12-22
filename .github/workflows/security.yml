@@ -1,0 +1,49 @@
+name: Community checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 2"
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: ${{ matrix.tool }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [gitleaks, trivy, terraform-docs]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify release archive and run check
+        shell: bash
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          set -euo pipefail
+          case "$TOOL" in
+            gitleaks)
+              file=gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz
+              sha=79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e ;;
+            trivy)
+              file=aquasecurity/trivy/releases/download/v0.69.3/trivy_0.69.3_Linux-64bit.tar.gz
+              sha=1816b632dfe529869c740c0913e36bd1629cb7688bd5634f4a858c1d57c88b75 ;;
+            terraform-docs)
+              file=terraform-docs/terraform-docs/releases/download/v0.20.0/terraform-docs-v0.20.0-linux-amd64.tar.gz
+              sha=34ae01772412bb11474e6718ea62113e38ff5964ee570a98c69fafe3a6dff286 ;;
+          esac
+          archive="$RUNNER_TEMP/tool.tar.gz"
+          curl --retry 3 -fsSL "https://github.com/$file" -o "$archive"
+          echo "$sha  $archive" | sha256sum -c -
+          tar xzf "$archive" -C "$RUNNER_TEMP" "$TOOL"
+          case "$TOOL" in
+            gitleaks) "$RUNNER_TEMP/gitleaks" git --redact --log-opts="--all" . ;;
+            trivy) "$RUNNER_TEMP/trivy" config --skip-check-update --tf-vars examples/warsaw.tfvars.example --severity HIGH,CRITICAL --exit-code 1 . ;;
+            terraform-docs) "$RUNNER_TEMP/terraform-docs" markdown table . | diff -u docs/terraform.md - ;;
+          esac
