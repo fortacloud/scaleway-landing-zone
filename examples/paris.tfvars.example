@@ -1,0 +1,5 @@
+organization_id = "00000000-0000-0000-0000-000000000000"
+name            = "claims"
+owner           = "platform-team"
+region          = "fr-par"
+network         = "10.64.0.0/20"
