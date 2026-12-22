@@ -9,6 +9,10 @@ Can the application subnet reach the database subnet? In this sandbox the intend
 
 The [Paris example](examples/paris.tfvars.example) creates a Project named `ft-claims-sbx` with one VPC. From the `10.64.0.0/20` allocation, Terraform assigns `10.64.1.0/24` to the application tier and `10.64.2.0/24` to the data tier. Two network ACLs default to drop. An empty IAM group gets read access to VPCs in this Project.
 
+**Live-tested on Scaleway · Warsaw, 22 December 2026**
+
+Forta provisioned one VPC and two Private Networks in an existing Project, checked them against the API and ran Terraform again with no changes. After teardown, a separate job found no networks left in the test Project in Warsaw. [Test scope and results](docs/verification.md#live-network-test-in-warsaw) · [Review a workload with Forta](https://forta.cloud/scaleway-consulting/?utm_source=github&utm_medium=referral&utm_campaign=community_warsaw)
+
 [Preview a Warsaw plan](docs/lab.md) · [Review an Azure migration](docs/azure-to-scaleway.md) · [Terraform inputs and outputs](docs/terraform.md)
 
 The [optional labs](docs/lab.md#two-independent-experiments) add a narrow PostgreSQL exception or enroll one inventory application. Both are off by default.
