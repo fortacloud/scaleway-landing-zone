@@ -64,14 +64,15 @@ module "boundary" {
   source = "./modules/vendor/vpc-acl"
   vpc_id = module.network.id
   region = var.region
-  acls   = module.blueprint.acls
+  acls   = local.network_acls
 }
 module "readers" {
+  application_ids = local.reader_apps
   source          = "./modules/vendor/iam-group"
   organization_id = var.organization_id
   name            = "${module.blueprint.prefix}-network-readers"
   tags            = module.blueprint.tags
-  description     = "Empty by design. Membership requires separate review."
+  description     = "Project network readers. Membership managed by Terraform."
 }
 resource "scaleway_iam_policy" "read" {
   name            = "${module.blueprint.prefix}-vpc-read"

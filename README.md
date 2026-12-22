@@ -1,12 +1,17 @@
 # Forta Landing Zone for Scaleway
 
 [![Validate sandbox on main](https://github.com/fortacloud/scaleway-landing-zone/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/fortacloud/scaleway-landing-zone/actions/workflows/validate.yml)
+[![Community checks](https://github.com/fortacloud/scaleway-landing-zone/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/fortacloud/scaleway-landing-zone/actions/workflows/security.yml)
 
-**Community 0.1.0-rc.1** · Terraform 1.16.5 · Scaleway provider 2.95.0
+**Community 0.1.0-rc.2** · Terraform 1.16.5 · Scaleway provider 2.95.0
 
 Can the application subnet reach the database subnet? In this sandbox the intended answer is **no**, even over IPv6. Start with that boundary, verify it in a test Organization, then decide which flows your application actually needs.
 
 The [Paris example](examples/paris.tfvars.example) creates a Project named `ft-claims-sbx` with one VPC. From the `10.64.0.0/20` allocation, Terraform assigns `10.64.1.0/24` to the application tier and `10.64.2.0/24` to the data tier. Two network ACLs default to drop. An empty IAM group gets read access to VPCs in this Project.
+
+[Preview a Warsaw plan](docs/lab.md) · [Review an Azure migration](docs/azure-to-scaleway.md) · [Terraform inputs and outputs](docs/terraform.md)
+
+The [optional labs](docs/lab.md#two-independent-experiments) add a narrow PostgreSQL exception or enroll one inventory application. Both are off by default.
 
 ![Project, network boundaries and reader access](docs/architecture.svg)
 
