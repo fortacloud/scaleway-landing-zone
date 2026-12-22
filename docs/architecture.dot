@@ -1,0 +1,18 @@
+digraph Forta {
+ graph [rankdir=TB bgcolor="#091d36" pad=.4 nodesep=.35 ranksep=.48 fontname="Helvetica" fontcolor="white" label="FORTA    /    SCALEWAY        •        SANDBOX   01" labelloc=t]
+ node [fontname="Helvetica" fontsize=12 fontcolor="white" style="rounded,filled" shape=box fillcolor="#183859" color="#48749b" margin="0.22,0.14"]
+ edge [color="#70b8ff" arrowsize=.7 fontcolor="#bddefb" fontname="Helvetica" fontsize=10]
+ org[label="Test Organization"]
+ project[label="ft-claims-sbx  •  Project" fillcolor="#155db3"]
+ readers[label="Empty IAM group"]
+ vpc[label="VPC   /   fr-par"]
+ app[label="Application\n10.64.1.0/24"]
+ data[label="Data\n10.64.2.0/24"]
+ org -> {project readers}
+ {rank=same;readers;project}
+ readers -> project [label="  VPCReadOnly  "]
+ project -> vpc
+ vpc -> {app data}
+ {rank=same;app;data}
+ app -> data [dir=both style=dashed color="#ffa287" label="  Default drop  \n  IPv4 + IPv6  "]
+}
