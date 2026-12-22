@@ -8,6 +8,8 @@ Keep local state on an encrypted restricted volume. For shared use configure an 
 
 Inject short-lived SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_DEFAULT_ORGANIZATION_ID. Match the approved Organization UUID to your credentials and input.
 
+The following procedure is for the default configuration only. For optional access changes read the [lab review criteria](lab.md) first.
+
 ## Review
 
 ```bash
