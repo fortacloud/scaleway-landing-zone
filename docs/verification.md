@@ -1,16 +1,7 @@
-# Verification scope · 2026-12-22
+# Verification
 
-| Check | Result |
-|---|---|
-| Terraform CLI 1.16.5 and Scaleway 2.95.0 Linux packages | Matched publisher SHA256 files. No independent signature verification. |
-| Vendored files | Compared against the source archive named in NOTICE |
-| Formatting | Root, test and Forta model files passed |
-| Offline model | Validated. Eight Terraform cases passed |
-| Review script | Four Python tests passed on synthetic plans |
-| Init | Passed from local filesystem mirror with read-only lock |
-| Provider validation | Blocked locally by unavailable Unix domain sockets |
-| Root mock run | Pending provider validation on a runner |
-| GitHub Actions | Workflow prepared. No hosted run attested |
-| Cloud resources | No live deployment or acceptance test |
+[Community run 51034521555](https://github.com/fortacloud/scaleway-landing-zone/actions/runs/51034521555) passed on commit `337a600`. [Latest runs](https://github.com/fortacloud/scaleway-landing-zone/actions/workflows/validate.yml)
 
-A pass on the model is not a pass on the cloud API. Run the full workflow on an unprivileged hosted runner, then record a separate reviewed sandbox plan.
+[CI](../scripts/verify.sh) checks vendor hashes, formatting, eight blueprint cases, four synthetic plan tests, locked initialization and provider validation. The [mock test](../tests/foundation.tftest.hcl) checks subnet ranges, network and ACL counts, and the reader grant.
+
+The [acceptance checklist](acceptance.md) covers live API behavior, access, traffic, recovery and cost. No live run is recorded.

@@ -1,31 +1,33 @@
 # Sandbox runbook
 
-## 1. Before provisioning
+## Prepare
 
-Use a fresh private working directory per project and change. Run the entire verification script with no cloud credentials. Stop on failure. Confirm that the test Organization has no production workloads. Validate address ownership across all connected clouds. Reserve the full /20. Obtain budget approval and a second reviewer. Check service quotas and delete permissions.
+Run [CI checks](../README.md#run-the-checks) without credentials. Use a fresh private directory and an empty test Organization. Confirm the /20 reservation, budget, quotas, deletion rights and second reviewer.
 
-The sample uses local state. Use an encrypted, access-restricted volume for a short single-operator lab. For a shared run configure an encrypted remote backend with tested locking, versioning and restore before initialising. Do not place backend secrets in files or flags. Inject SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_DEFAULT_ORGANIZATION_ID using a dedicated, short-lived test identity. Match the Organization UUID to the approved request. Keep credentials, state, plans and client details out of Git and CI artifacts.
+Keep local state on an encrypted restricted volume. For shared use configure an encrypted remote backend with locking, versioning and tested restore before initialization. Keep secrets, plans and state outside Git and logs.
 
-## 2. Plan in the protected working directory
+Inject short-lived SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_DEFAULT_ORGANIZATION_ID. Match the approved Organization UUID to your credentials and input.
+
+## Review
 
 ```bash
+set -euo pipefail
 umask 077
-mkdir -p private
-cp -n examples/paris.tfvars.example private/lab.tfvars
-# Edit the copy with the real approved test UUID and reservation.
+mkdir private
+cp examples/paris.tfvars.example private/lab.tfvars
+# Replace the zero UUID and confirm your reservation before continuing.
 terraform init -lockfile=readonly
 terraform plan -input=false -out=private/review.tfplan -var-file=private/lab.tfvars
-set -o pipefail
 terraform show -json private/review.tfplan | python3 scripts/check_plan.py
 terraform show private/review.tfplan
 ```
 
-Expect eight creates. Count one Project, VPC, group and policy, two Private Networks and two ACLs. The script is a structural screen. It cannot prove the identity of unresolved IDs, review out-of-band grants or detect every configuration risk. Reject unexpected providers, provisioners, permissions, regions, replacements or unrelated resources. Re-plan after any change. Never log the JSON stream.
+Expect eight creates — one Project, VPC, group and policy, two networks and two ACLs. The script cannot verify unresolved IDs or inherited permissions. Reject unexpected resources, providers, provisioners, replacements, regions or grants. Re-plan after changes.
 
-## 3. Authorised lab only
+## Authorized test only
 
-After reviewing the saved plan, an authorised operator may run `terraform apply private/review.tfplan`. Saved plans execute immediately. Capture `terraform output -json handover` privately. Check both ACL families, then run `terraform plan -detailed-exitcode -var-file=private/lab.tfvars`. Expect zero. Code two means proposed changes and one means an error. Complete the acceptance record before considering further integration.
+Saved plans execute immediately. After approval run `terraform apply private/review.tfplan`. Record `terraform output -json handover` privately. Verify both ACLs. Require exit 0 from `terraform plan -detailed-exitcode -var-file=private/lab.tfvars` (1 error, 2 changes). Complete [acceptance](acceptance.md).
 
-## 4. Teardown
+## Cleanup
 
-Remove any separately created test hosts, memberships and dependencies first. Verify the selected state, account, Project UUID and inventory. Stop if anything is shared. Create and review a destruction plan with `terraform plan -destroy -var-file=private/lab.tfvars -out=private/remove.tfplan` and `terraform show private/remove.tfplan`. Only after explicit owner approval, run `terraform apply private/remove.tfplan`. Never force-delete a Project with unmanaged resources. Check the console for residual resources and charges, revoke temporary credentials and retain evidence according to policy.
+Remove test hosts and memberships. Verify state, Organization, Project and inventory. Stop for shared or unmanaged dependencies. Review `terraform plan -destroy -var-file=private/lab.tfvars -out=private/remove.tfplan` and `terraform show private/remove.tfplan`. Only with owner approval run `terraform apply private/remove.tfplan`. Check residual charges and resources. Revoke temporary credentials and retain evidence privately.
