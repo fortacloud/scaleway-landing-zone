@@ -26,3 +26,44 @@ run "sandbox" {
     error_message = "Reader grant widened."
   }
 }
+
+run "closed_by_default" {
+  command = plan
+  assert {
+    condition     = length(local.network_acls.ipv4.rules) == 0 && local.network_acls.ipv4.default_policy == "drop" && local.network_acls.ipv6.default_policy == "drop" && length(local.reader_apps) == 0
+    error_message = "The baseline must keep both tiers closed and have no readers."
+  }
+}
+
+run "warsaw_postgres" {
+  command = plan
+  variables {
+    name         = "orders"
+    region       = "pl-waw"
+    network      = "10.80.0.0/20"
+    postgres_lab = true
+  }
+  assert {
+    condition     = length(local.postgres_rules) == 2 && local.postgres_rules[0].source_cidr == "10.80.1.10/32" && local.postgres_rules[0].destination_cidr == "10.80.2.10/32" && local.postgres_rules[1].source_cidr == local.db_host && local.postgres_rules[1].destination_cidr == local.app_host && local.network_acls.ipv6.default_policy == "drop" && length(local.reader_apps) == 0
+    error_message = "Restrict the exception to the named IPv4 pair."
+  }
+  assert {
+    condition     = alltrue([for r in local.postgres_rules : r.action == "accept" && r.protocol == "TCP"]) && [for r in local.postgres_rules : [r.src_port_low, r.src_port_high, r.dst_port_low, r.dst_port_high]] == [[49152, 65535, 5432, 5432], [5432, 5432, 49152, 65535]]
+    error_message = "Check both port ranges and the reverse rule."
+  }
+}
+
+run "inventory_only" {
+  command = plan
+  variables { reader_application_id = "66666666-6666-4666-8666-666666666666" }
+  assert {
+    condition     = one(local.reader_apps) == var.reader_application_id && length(local.postgres_rules) == 0 && one(one(scaleway_iam_policy.read.rule).permission_set_names) == "VPCReadOnly"
+    error_message = "Reader enrollment must not change network access."
+  }
+}
+
+run "reject_placeholder" {
+  command = plan
+  variables { reader_application_id = "00000000-0000-0000-0000-000000000000" }
+  expect_failures = [var.reader_application_id]
+}

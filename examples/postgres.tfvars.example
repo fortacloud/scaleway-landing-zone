@@ -1,0 +1,6 @@
+organization_id = "00000000-0000-0000-0000-000000000000"
+name            = "orders"
+owner           = "platform-team"
+region          = "pl-waw"
+network         = "10.80.0.0/20"
+postgres_lab = true
