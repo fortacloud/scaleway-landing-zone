@@ -1,0 +1,6 @@
+Forta Landing Zone for Scaleway · Community sandbox
+Includes unmodified Terraform source files from Scaleway Landing Zone Toolkit.
+Copyright 2026 Scaleway. Apache License 2.0.
+https://github.com/scaleway/LandingZone/tree/f718c534f16ed220346ea284965bc2ff43af42c5/modules
+Modules copied: project, vpc, vpc-acl, iam-group. Only *.tf and the upstream license are included.
+This independent project does not imply endorsement by Scaleway.
